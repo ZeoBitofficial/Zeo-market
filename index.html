@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081323">
+<title>Zeo Market | Trading Terminal</title>
+<style>
+:root {
+  --bg:#081323;
+  --panel:#101f34;
+  --panel2:#14263e;
+  --border:#263a54;
+  --text:#edf3fb;
+  --muted:#91a2b9;
+  --gold:#e2b85c;
+  --green:#38d99b;
+  --red:#f06b78;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+header{
+  padding:18px 20px;background:#0d1a2c;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;
+  gap:12px;flex-wrap:wrap;
+}
+.logo{font-size:25px;font-weight:800;color:var(--gold)}
+.logo span{color:white}
+small,.muted{color:var(--muted)}
+.status{font-size:12px;color:var(--green)}
+main{max-width:1100px;margin:auto;padding:18px}
+nav{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+nav button{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);padding:11px 15px;
+  border-radius:8px;cursor:pointer;
+}
+nav button.active{border-color:var(--gold);color:var(--gold)}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:17px;margin-bottom:16px;
+}
+h2{font-size:18px;margin:0 0 14px}
+h3{font-size:15px;margin:0 0 10px}
+.grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.stats{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.stat{
+  background:var(--panel2);padding:14px;border-radius:9px;
+  min-width:0;
+}
+.stat strong{display:block;font-size:21px;margin-top:8px;overflow-wrap:anywhere}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.gold{color:var(--gold)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+input,select{
+  width:100%;padding:12px;background:#091729;
+  border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-size:15px;
+}
+button{
+  font-size:14px;font-weight:700;border:0;
+  border-radius:8px;padding:13px;cursor:pointer;
+}
+.actions{display:flex;gap:10px;margin-top:14px}
+.actions button{flex:1}
+.buy{background:#159b70;color:white}
+.sell{background:#d34d5c;color:white}
+.primary{background:var(--gold);color:#101b2a}
+.secondary{background:#253851;color:white}
+button:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th,td{
+  padding:12px 8px;text-align:left;
+  border-bottom:1px solid var(--border);font-size:13px;
+}
+th{color:var(--muted);font-weight:600}
+.table-wrap{overflow-x:auto}
+.result{
+  background:#091729;border:1px solid var(--border);
+  border-radius:8px;padding:13px;margin-top:14px;
+  line-height:1.8;font-size:14px;
+}
+.notice{
+  border-left:3px solid var(--gold);padding:10px 12px;
+  background:#18263a;color:#c5d0df;
+  font-size:12px;line-height:1.6;margin-bottom:14px;
+}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:650px){
+  main{padding:12px}
+  .grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  header{padding:15px}
+  .stat strong{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">ZEO<span> MARKET</span></div>
+    <small>Multi-Asset Trading Terminal</small>
+  </div>
+  <div>
+    <div class="status">● DEMO ENVIRONMENT</div>
+    <small>Live execution not connected</small>
+  </div>
+</header>
+
+<main>
+
+<nav>
+  <button class="active" data-tab="dashboard">Dashboard</button>
+  <button data-tab="trade">Trade</button>
+  <button data-tab="positions">Positions</button>
+  <button data-tab="markets">Markets</button>
+  <button data-tab="settings">Specifications</button>
+</nav>
+
+<section id="dashboard">
+  <div class="notice">
+    DEMO ONLY — This terminal simulates orders using manually entered
+    prices. No real funds, broker connection or live market data are involved.
+  </div>
+
+  <div class="card">
+    <h2>Account Overview</h2>
+    <div class="stats">
+      <div class="stat">
+        <small>Balance</small>
+        <strong id="balance">$10,000.00</strong>
+      </div>
+      <div class="stat">
+        <small>Equity</small>
+        <strong id="equity">$10,000.00</strong>
+      </div>
+      <div class="stat">
+        <small>Floating P&L</small>
+        <strong id="floating">$0.00</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Trading Summary</h2>
+    <div class="stats">
+      <div class="stat">
+        <small>Open Positions</small>
+        <strong id="openCount">0</strong>
+      </div>
+      <div class="stat">
+        <small>Closed Trades</small>
+        <strong id="closedCount">0</strong>
+      </div>
+      <div class="stat">
+        <small>Realised P&L</small>
+        <strong id="realised">$0.00</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Market Watch</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Instrument</th><th>Category</th>
+          <th>Demo Price</th><th>Contract</th>
+        </tr></thead>
+        <tbody id="dashboardMarkets"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="trade" class="hidden">
+  <div class="card">
+    <h2>Demo Order Ticket</h2>
+    <div class="notice">
+      Enter the current market price manually. Prices are not supplied
+      by a live feed. Contract specifications are editable under
+      Specifications.
+    </div>
+
+    <label>Instrument</label>
+    <select id="instrument"></select>
+
+    <label>Position Direction</label>
+    <select id="direction">
+      <option value="buy">Buy / Long</option>
+      <option value="sell">Sell / Short</option>
+    </select>
+
+    <label>Position Size (lots)</label>
+    <input id="lots" type="number" min="0.01" step="0.01" value="0.01">
+
+    <label>Entry Price</label>
+    <input id="entry" type="number" step="any" placeholder="Enter price">
+
+    <label>Stop Loss Price</label>
+    <input id="stop" type="number" step="any" placeholder="Enter stop loss">
+
+    <label>Take Profit Price</label>
+    <input id="target" type="number" step="any" placeholder="Enter take profit">
+
+    <div class="actions">
+      <button class="secondary" id="calculate">Calculate Risk</button>
+    </div>
+
+    <div class="result" id="calculation">
+      Enter your order details to calculate potential risk and reward.
+    </div>
+
+    <div class="actions">
+      <button class="buy" id="buyButton">BUY DEMO</button>
+      <button class="sell" id="sellButton">SELL DEMO</button>
+    </div>
+  </div>
+</section>
+
+<section id="positions" class="hidden">
+  <div class="card">
+    <h2>Open Positions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Instrument</th><th>Side</th><th>Lots</th>
+          <th>Entry</th><th>Current</th><th>P&L</th><th>Action</th>
+        </tr></thead>
+        <tbody id="positionsBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" id="noPositions">No open positions.</p>
+  </div>
+
+  <div class="card">
+    <h2>Trade History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Instrument</th><th>Side</th><th>Lots</th>
+          <th>Entry</th><th>Exit</th><th>Net P&L</th>
+        </tr></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="markets" class="hidden">
+  <div class="card">
+    <h2>Available Instruments</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Instrument</th><th>Symbol</th>
+          <th>Market</th><th>Demo Price</th>
+          <th>Contract Units</th>
+        </tr></thead>
+        <tbody id="marketsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="hidden">
+  <div class="card">
+    <h2>Contract Specifications</h2>
+    <div class="notice">
+      These are illustrative starting assumptions only. Actual lot sizes,
+      tick values, margin requirements and trading conditions vary by
+      broker and instrument. Verify every value with the selected provider
+      before using this calculator for financial decisions.
+    </div>
+
+    <label>Select Instrument</label>
+    <select id="specInstrument"></select>
+
+    <label>Contract Units per Lot</label>
+    <input id="contractUnits" type="number" min="0.000001" step="any">
+
+    <label>Quote Currency to USD Conversion</label>
+    <input id="conversion" type="number" min="0.000001" step="any">
+
+    <label>Demo Market Price</label>
+    <input id="marketPrice" type="number" min="0.000001" step="any">
+
+    <div class="actions">
+      <button class="primary" id="saveSpec">Save Specification</button>
+    </div>
+    <p class="muted">
+      Contract units represent the amount of the underlying asset per lot.
+      Conversion translates profit or loss into USD.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Account Controls</h2>
+    <label>Reset Demo Account</label>
+    <button class="secondary" id="resetAccount">Reset Demo Account to $10,000</button>
+    <p class="muted">Resetting removes open positions and trade history.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  ZEO MARKET © 2026<br>
+  Demo prototype only. No real orders or live prices.
+</footer>
+
+<script>
+"use strict";
+
+/*
+  ILLUSTRATIVE DEFAULT CONTRACT SPECIFICATIONS.
+  Verify these values with the eventual broker/liquidity provider.
+  P&L = price difference × lots × contract units × USD conversion.
+*/
+
+const initialMarkets = {
+  "XAUUSD": {
+    name:"Gold / USD", category:"Precious Metal",
+    price:4300, units:100, conversion:1
+  },
+  "XAGUSD": {
+    name:"Silver / USD", category:"Precious Metal",
+    price:55, units:5000, conversion:1
+  },
+  "EURUSD": {
+    name:"Euro / USD", category:"Forex",
+    price:1.17, units:100000, conversion:1
+  },
+  "GBPUSD": {
+    name:"British Pound / USD", category:"Forex",
+    price:1.34, units:100000, conversion:1
+  },
+  "WTI": {
+    name:"Crude Oil", category:"Energy",
+    price:60, units:1000, conversion:1
+  },
+  "NATGAS": {
+    name:"Natural Gas", category:"Energy",
+    price:3.5, units:10000, conversion:1
+  },
+  "US100": {
+    name:"US Tech 100", category:"Index",
+    price:25000, units:1, conversion:1
+  },
+  "US500": {
+    name:"US 500", category:"Index",
+    price:7000, units:1, conversion:1
+  }
+};
+
+let markets = JSON.parse(JSON.stringify(initialMarkets));
+let balance = 10000;
+let positions = [];
+let history = [];
+let nextId = 1;
+
+const $ = id => document.getElementById(id);
+const money = n => "$" + Number(n).toFixed(2);
+const number = n => Number(n).toLocaleString("en-US",{
+  maximumFractionDigits:5
+});
+
+function pnlFor(market, side, lots, entry, exit) {
+  const movement = side === "buy" ? exit-entry : entry-exit;
+  return movement * lots * market.units * market.conversion;
+}
+
+function floatingPnl() {
+  return positions.reduce((sum,p)=>{
+    return sum + pnlFor(markets[p.symbol],p.side,p.lots,p.entry,
+      markets[p.symbol].price);
+  },0);
+}
+
+function renderSelects() {
+  const options = Object.keys(markets).map(symbol =>
+    `<option value="${symbol}">${markets[symbol].name} (${symbol})</option>`
+  ).join("");
+  $("instrument").innerHTML = options;
+  $("specInstrument").innerHTML = options;
+}
+
+function renderMarkets() {
+  const rows = Object.entries(markets).map(([symbol,m]) => `
+    <tr>
+      <td>${m.name}</td>
+      <td>${symbol}</td>
+      <td>${m.category}</td>
+      <td>${number(m.price)}</td>
+      <td>${number(m.units)}</td>
+    </tr>`).join("");
+
+  $("marketsBody").innerHTML = rows;
+  $("dashboardMarkets").innerHTML = rows;
+}
+
+function renderAccount() {
+  const floating = floatingPnl();
+  $("balance").textContent = money(balance);
+  $("equity").textContent = money(balance+floating);
+  $("floating").textContent = money(floating);
+  $("floating").className = floating >= 0 ? "green" : "red";
+  $("realised").textContent = money(
+    history.reduce((sum,p)=>sum+p.pnl,0)
+  );
+  $("openCount").textContent = positions.length;
+  $("closedCount").textContent = history.length;
+}
+
+function renderPositions() {
+  $("positionsBody").innerHTML = positions.map(p=>{
+    const current = markets[p.symbol].price;
+    const pnl = pnlFor(markets[p.symbol],p.side,p.lots,p.entry,current);
+    return `<tr>
+      <td>${p.symbol}</td>
+      <td>${p.side.toUpperCase()}</td>
+      <td>${p.lots}</td>
+      <td>${number(p.entry)}</td>
+      <td>${number(current)}</td>
+      <td class="${pnl>=0?'green':'red'}">${money(pnl)}</td>
+      <td><button class="secondary" onclick="closePosition(${p.id})">Close</button></td>
+    </tr>`;
+  }).join("");
+
+  $("noPositions").style.display = positions.length ? "none":"block";
+
+  $("historyBody").innerHTML = history.slice().reverse().map(p=>`
+    <tr>
+      <td>${p.symbol}</td><td>${p.side.toUpperCase()}</td>
+      <td>${p.lots}</td><td>${number(p.entry)}</td>
+      <td>${number(p.exit)}</td>
+      <td class="${p.pnl>=0?'green':'red'}">${money(p.pnl)}</td>
+    </tr>`).join("");
+}
+
+function renderAll() {
+  renderAccount();
+  renderPositions();
+  renderMarkets();
+}
+
+function getOrder() {
+  const symbol = $("instrument").value;
+  const market = markets[symbol];
+  const side = $("direction").value;
+  const lots = Number($("lots").value);
+  const entry = Number($("entry").value);
+  const stop = Number($("stop").value);
+  const target = Number($("target").value);
+
+  if (!market || !Number.isFinite(lots) || lots<=0 ||
+      !Number.isFinite(entry) || entry<=0 ||
+      !Number.isFinite(stop) || stop<=0 ||
+      !Number.isFinite(target) || target<=0) {
+    throw new Error("Enter valid positive values for lots, entry, stop loss and take profit.");
+  }
+
+  if (side==="buy" && !(stop<entry && target>entry)) {
+    throw new Error("For a BUY order, stop loss must be below entry and take profit above entry.");
+  }
+
+  if (side==="sell" && !(stop>entry && target<entry)) {
+    throw new Error("For a SELL order, stop loss must be above entry and take profit below entry.");
+  }
+
+  const risk = Math.abs(entry-stop)*lots*market.units*market.conversion;
+  const reward = Math.abs(target-entry)*lots*market.units*market.conversion;
+
+  return {symbol,market,side,lots,entry,stop,target,risk,reward};
+}
+
+function calculateRisk() {
+  try {
+    const o = getOrder();
+    $("calculation").innerHTML =
+      `Potential loss at stop loss: <strong class="red">${money(o.risk)}</strong><br>`+
+      `Potential profit at take profit: <strong class="green">${money(o.reward)}</strong><br>`+
+      `Risk / Reward: <strong>1 : ${(o.reward/o.risk).toFixed(2)}</strong><br>`+
+      `Contract units per lot: ${number(o.market.units)}<br>`+
+      `<small>Excludes commissions, spread, slippage, swaps and other fees.</small>`;
+  } catch(e) {
+    $("calculation").textContent = e.message;
+  }
+}
+
+function placeOrder(side) {
+  try {
+    $("direction").value = side;
+    const o = getOrder();
+
+    if (o.risk > balance+floatingPnl()) {
+      throw new Error("Potential stop-loss risk exceeds available demo equity.");
+    }
+
+    positions.push({
+      id:nextId++,symbol:o.symbol,side:o.side,lots:o.lots,
+      entry:o.entry,stop:o.stop,target:o.target
+    });
+
+    $("calculation").textContent =
+      `${side.toUpperCase()} demo position opened successfully.`;
+
+    renderAll();
+    showTab("positions");
+  } catch(e) {
+    alert(e.message);
+  }
+}
+
+function closePosition(id) {
+  const index = positions.findIndex(p=>p.id===id);
+  if(index===-1) return;
+
+  const p = positions[index];
+  const exit = markets[p.symbol].price;
+  const pnl = pnlFor(markets[p.symbol],p.side,p.lots,p.entry,exit);
+
+  balance += pnl;
+  history.push({...p,exit,pnl});
+  positions.splice(index,1);
+  renderAll();
+}
+
+function showTab(tab) {
+  document.querySelectorAll("main section").forEach(s=>{
+    s.classList.toggle("hidden",s.id!==tab);
+  });
+  document.querySelectorAll("nav button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.tab===tab);
+  });
+}
+
+document.querySelectorAll("nav button").forEach(button=>{
+  button.addEventListener("click",()=>showTab(button.dataset.tab));
+});
+
+$("calculate").addEventListener("click",calculateRisk);
+$("buyButton").addEventListener("click",()=>placeOrder("buy"));
+$("sellButton").addEventListener("click",()=>placeOrder("sell"));
+
+$("specInstrument").addEventListener("change",()=>{
+  const m = markets[$("specInstrument").value];
+  $("contractUnits").value = m.units;
+  $("conversion").value = m.conversion;
+  $("marketPrice").value = m.price;
+});
+
+$("saveSpec").addEventListener("click",()=>{
+  const symbol = $("specInstrument").value;
+  const units = Number($("contractUnits").value);
+  const conversion = Number($("conversion").value);
+  const price = Number($("marketPrice").value);
+
+  if(!Number.isFinite(units)||units<=0||
+     !Number.isFinite(conversion)||conversion<=0||
+     !Number.isFinite(price)||price<=0) {
+    alert("Please enter valid positive specification values.");
+    return;
+  }
+
+  markets[symbol].units = units;
+  markets[symbol].conversion = conversion;
+  markets[symbol].price = price;
+  renderAll();
+  alert("Demo specification saved.");
+});
+
+$("resetAccount").addEventListener("click",()=>{
+  if(!confirm("Reset the demo account, positions and trade history?")) return;
+  balance=10000;
+  positions=[];
+  history=[];
+  nextId=1;
+  renderAll();
+});
+
+renderSelects();
+$("specInstrument").dispatchEvent(new Event("change"));
+$("entry").value = markets.XAUUSD.price;
+$("stop").value = markets.XAUUSD.price-2;
+$("target").value = markets.XAUUSD.price+4;
+$("instrument").addEventListener("change",()=>{
+  const price=markets[$("instrument").value].price;
+  $("entry").value=price;
+  $("stop").value=price*0.999;
+  $("target").value=price*1.002;
+});
+renderAll();
+</script>
+</body>
+</html>
